@@ -32,7 +32,7 @@ RDEPEND="
 	>=kde-apps/korganizer-4.14.11_pre20160611:4
 	>=kde-apps/ktimetracker-4.14.11_pre20160611:4
 	>=kde-apps/ktnef-4.14.11_pre20160611:4
-	kde-frameworks/oxygen-icons:5
+	kde-frameworks/oxygen-icons:4
 	nls? (
 		>=kde-apps/kde4-l10n-4.11.2:4
 		>=kde-apps/kdepim-l10n-4.14.3-r1:4

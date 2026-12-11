@@ -22,6 +22,7 @@ SRC_URI="
 "
 
 LICENSE="LGPL-3"
+SLOT="4"
 KEYWORDS="amd64 ~arm ~arm64 ppc ppc64 x86 ~amd64-fbsd ~x86-fbsd ~amd64-linux ~x86-linux"
 IUSE="sources"
 

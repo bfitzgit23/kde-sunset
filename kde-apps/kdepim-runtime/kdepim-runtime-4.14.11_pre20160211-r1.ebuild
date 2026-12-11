@@ -29,7 +29,7 @@ DEPEND="
 	google? ( $(add_kdeapps_dep libkgapi '' 2.0) )
 "
 RDEPEND="${DEPEND}
-	kde-frameworks/oxygen-icons:5
+	kde-frameworks/oxygen-icons:4
 	!kde-misc/akonadi-google
 "
 

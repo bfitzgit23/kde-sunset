@@ -580,3 +580,71 @@ in ebuild order, `bash -n` clean on both changed files, all 22 `dev-qt` Manifest
 carry the rebuilt bundle's hash, and the checker still reports only the known
 `sys-power/kpowersave` Manifest gap. Still not verified: anything that needs a
 compiler or Portage, which this host does not have.
+
+---
+
+## December 2026: a real build, in a Gentoo container
+
+Everything below was done against the stage3 image of 2026-12-10
+(`docker run gentoo/stage3`): GCC 16.2.1, glibc 2.43, Portage 3.0.83, snapshot
+`gentoo-20261210`. That is the "Gentoo 2026/2027" target the overlay is for.
+
+### The Windows checkout had CRLF in every file
+
+`core.autocrlf=true` on the Windows host had rewritten the worktree as CRLF
+while the git blobs stayed LF. Portage reads the blank third line of
+`dev-qt/qtcore-4.8.7-r3.ebuild` as the command `""`, so the metadata phase
+died with `External commands disallowed while sourcing ebuild` and every
+`qtcore` version was masked as `corruption`.
+
+`.gitattributes` now sets `* text=auto eol=lf` (binary patterns for the
+archives and icons), and the worktree was re-checked out with
+`core.autocrlf=false`. `bash -n` over all 629 ebuilds and 19 eclasses passes.
+
+### Qt 4 builds
+
+```
+emerge --oneshot dev-qt/qtcore:4
+### exit=0
+```
+
+20 packages, `dev-qt/qtcore-4.8.7-r5` and `dev-qt/qttranslations-4.8.7`
+included. The configure probes that fail (`rpc/rpc.h`, `pulseaudio.h`,
+`ft2build.h`, `alsa/asoundlib.h`, `wlancond.h`) are optional-feature tests and
+do not stop the build; `gcc-16` needed no patch the set does not already have.
+
+### Oxygen icons had no SLOT, so KDE 4 tried to build Plasma 6
+
+`kde-frameworks/oxygen-icons-4.14.3` carried no `SLOT`, so it sat in slot 0
+next to Gentoo's `oxygen-icons-6.32.0` in slot 6. Every free atom
+(`kde-frameworks/oxygen-icons`, which `kdelibs` used) resolved to the highest
+version, 6.32.0, and that pulled `dev-qt/qtbase:6`, `libplasma` and
+`polkit-kde-agent`.
+
+* `kde-frameworks/oxygen-icons-4.14.3` now sets `SLOT="4"`.
+* The dependencies name the slot: `kde-frameworks/oxygen-icons:4` in the six
+  `kdelibs` ebuilds, `systemsettings` (two), `kdepim-meta`, `kdepim-runtime`
+  and `kmymoney`.
+
+### USE choices for a kdelibs build
+
+`+policykit` pulls Plasma 6's `polkit-kde-agent` and `+declarative` pulls
+Qt 4 WebKit-era OpenGL deps, so a library-only test disables the first and
+lets autounmask add `X` to `libglvnd` for the second. `media-libs/phonon`
+defaults to `+vlc`, which drags in VLC; `-vlc -gstreamer` keeps the test small.
+None of this is needed for a desktop install that wants those features.
+
+### How to repeat it
+
+```sh
+docker run --rm -v "$PWD:/var/db/repos/kde-sunset:ro" gentoo/stage3 bash -c '
+  emerge-webrsync -q
+  echo ACCEPT_KEYWORDS=\"~amd64\" >> /etc/portage/make.conf
+  mkdir -p /etc/portage/repos.conf
+  printf "[kde-sunset]
+location = /var/db/repos/kde-sunset
+masters = gentoo
+auto-sync = no
+"     > /etc/portage/repos.conf/kde-sunset.conf
+  emerge --oneshot dev-qt/qtcore:4'
+```

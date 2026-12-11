@@ -96,7 +96,7 @@ RDEPEND="${COMMON_DEPEND}
 	>=app-crypt/gnupg-2.0.11
 	app-misc/ca-certificates
 	kde-frameworks/kdelibs-env:4
-	kde-frameworks/oxygen-icons
+	kde-frameworks/oxygen-icons:4
 	sys-apps/dbus[X]
 	x11-apps/iceauth
 	x11-apps/rgb

@@ -34,7 +34,7 @@ COMMON_DEPEND="
 	ofx? ( >=dev-libs/libofx-0.9.4 )
 "
 RDEPEND="${COMMON_DEPEND}
-	kde-frameworks/oxygen-icons:*
+	kde-frameworks/oxygen-icons:4
 	quotes? ( dev-perl/Finance-Quote )
 "
 DEPEND="${COMMON_DEPEND}
