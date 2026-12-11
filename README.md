@@ -17,8 +17,7 @@ Option 1: Using eselect-repository (Recommended)
 1. Ensure app-eselect/eselect-repository and dev-vcs/git are installed:bash
 emerge --ask app-eselect/eselect-repository dev-vcs/git
 Use code with caution.
-2. Add the overlay and sync:bash
-eselect repository add kde-sunset git https://github.com/bfitzgit23/kde-sunset.git
+2. Add the overlay and sync: eselect repository add kde-sunset git https://github.com/bfitzgit23/kde-sunset.git &&
 emaint sync -r kde-sunset
 Use code with caution.
 
