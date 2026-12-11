@@ -37,5 +37,16 @@ src_install() {
 	# it (Plasma 6 ships org.kde.kmenuedit.desktop, so the desktop file itself
 	# does not clash).
 	mv "${ED}"/usr/bin/kmenuedit "${ED}"/usr/bin/kmenuedit4 || die
-	sed -i -e "s/^Exec=kmenuedit$/Exec=kmenuedit4/" "${ED}"/usr/share/applications/kmenuedit.desktop || die
+	# The desktop file follows XDG_APPS_INSTALL_DIR, which is not always
+	# /usr/share/applications (it can be a kde4 subdirectory), so find it
+	# instead of naming one path: a missing file must not fail the merge.
+	local desktop found=0
+	while IFS= read -r desktop ; do
+		sed -i -e "s/^Exec=kmenuedit/Exec=kmenuedit4/" "${desktop}" ||
+			die "sed failed on ${desktop}"
+		found=1
+	done < <(find "${ED}" -name 'kmenuedit.desktop' -type f 2>/dev/null)
+	if [[ ${found} -eq 0 ]]; then
+		einfo "no kmenuedit.desktop in the image; nothing to point at kmenuedit4"
+	fi
 }
