@@ -1,0 +1,10 @@
+# Gentoo ebuilds, eclasses and patches are text: keep them LF in every
+# checkout, so a Windows clone does not turn a blank line into a "" command.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.tgz binary
+*.tar.gz binary
+*.tar.bz2 binary
+*.tar.xz binary
+*.gz binary

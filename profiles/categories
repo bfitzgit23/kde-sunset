@@ -3,6 +3,7 @@ app-arch
 app-backup
 app-cdr
 app-crypt
+app-dicts
 app-doc
 app-editors
 app-eselect
@@ -25,6 +26,7 @@ dev-util
 dev-vcs
 games-emulation
 games-kids
+games-mud
 games-puzzle
 games-util
 kde-apps
@@ -42,6 +44,7 @@ media-video
 net-analyzer
 net-dns
 net-firewall
+net-ftp
 net-im
 net-irc
 net-libs
@@ -52,11 +55,15 @@ net-p2p
 net-voip
 net-vpn
 net-wireless
+sci-astronomy
 sci-electronics
+sci-geosciences
 sci-mathematics
 sci-misc
+sci-visualization
 sys-apps
 sys-auth
+sys-kernel
 sys-libs
 sys-power
 virtual
