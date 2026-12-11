@@ -47,7 +47,6 @@ RDEPEND="${COMMONDEPEND}
 PATCHES=(
 	"${FILESDIR}/${P}-webkit.patch"
 	"${FILESDIR}/${P}-optional-qtdeclarative.patch"
-	"${FILESDIR}/${P}-optional-dbusmenu-blitz.patch"
 	"${FILESDIR}/${P}-optional-qml-sweep.patch"
 	"${FILESDIR}/${P}-optional-qml-shell.patch"
 	"${FILESDIR}/${P}-bbcukmet-contains.patch"
@@ -93,6 +92,39 @@ src_prepare() {
 	# different offset in different 4.11.22 snapshots and the hunk was
 	# rejected there.
 	kde4_make_qml_optional DBusMenuQt QImageBlitz
+	# appmenu and the status notifier data engine draw their menus with
+	# DBusMenuQt, and both must be skipped when the library is not there.  The
+	# blitz patch that did this is rejected by patch(1) on this snapshot: its
+	# first hunk does not match, and its second hunk names
+	# plasma/generic/dataengines/CMakeLists.txt, which is not in every extracted
+	# tree.  The same edit is done here, where an offset cannot hurt.
+	_guard_on_dbusmenu() {
+		local file=$1 want=$2 ln
+		[[ -f ${file} ]] || return 0
+		# Compare the trimmed line, not a regex: the parentheses in these
+		# CMake calls are only text, and grep -E would read them as a group.
+		ln=$(awk -v want="${want}" '
+			{ t = $0; sub(/^[ \t]+/, "", t); sub(/[ \t]+$/, "", t);
+			  if (t == want) { print NR; exit } }' "${file}")
+		[[ -n ${ln} ]] || return 0
+		{
+			head -n $((ln - 1)) "${file}" || exit 1
+			printf '%s\n' "if(DBUSMENUQT_FOUND)"
+			sed -n "${ln}p" "${file}" || exit 1
+			printf '%s\n' "endif(DBUSMENUQT_FOUND)"
+			tail -n +$((ln + 1)) "${file}" || exit 1
+		} > "${file}.guard" || return 1
+		mv "${file}.guard" "${file}" || return 1
+		awk '!/^[ \t]*endif\(DBUSMENUQT_FOUND\)[ \t]*$/ { next }
+		     { found = 1 } END { exit(found ? 0 : 1) }' "${file}" || return 1
+		return 0
+	}
+	_guard_on_dbusmenu "${S}/CMakeLists.txt" \
+		'macro_optional_add_subdirectory(appmenu)' ||
+		die "failed to guard appmenu in ${S}/CMakeLists.txt"
+	_guard_on_dbusmenu "${S}/plasma/generic/dataengines/CMakeLists.txt" \
+		'add_subdirectory(statusnotifieritem)' ||
+		die "failed to guard the status notifier engine"
 
 	# FindQalculate.cmake asks pkg-config for "cln --libs" with exec_program(),
 	# which captures stderr as well: when cln.pc is missing, the error text lands
