@@ -40,12 +40,12 @@ RDEPEND="${COMMON_DEPEND}
 	qca? ( app-crypt/qca:2-qt4[ssl] )
 "
 
+# ${P}-webkit.patch already guards rememberthemilk and webslice with
+# WITH_KDEWEBKIT, so it replaces the two separate guard patches r1 used.
 PATCHES=(
    "${FILESDIR}/${P}-webkit.patch"
    "${FILESDIR}/${P}-qalculate-cln-pkgconfig.patch"
-   "${FILESDIR}/${P}-rememberthemilk-webkit-guard.patch"
    "${FILESDIR}/${P}-qalculate-std-vector.patch"
-   "${FILESDIR}/${P}-webslice-webkit-guard.patch"
    "${FILESDIR}/${P}-potd-natgeo-webkit-guard.patch"
 )
 
